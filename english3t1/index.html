@@ -5,13 +5,13 @@
   <meta name="theme-color" content="#244d40">
   <meta name="description" content="Play and learn present simple, present continuous and places in town. English practice with Spanish help.">
   <title>Little English Town · Learn through play</title>
-  <link rel="stylesheet" href="./style.css"><script src="./app.js" defer></script>
+  <link rel="stylesheet" href="./style.css"><script src="./questions.js" defer></script><script src="./app.js" defer></script>
 </head>
 <body>
   <header><a class="brand" href="./"><span class="brand-icon">✳</span> Little English Town</a><span class="unit">ENGLISH · LEARN & PLAY</span><button id="help-toggle" aria-pressed="false">Ayuda en español</button></header>
   <main>
     <section class="intro"><div><p class="eyebrow">A LITTLE PRACTICE. A BIG ADVENTURE.</p><h1>Your town.<br>Your English.<span>Let’s play!</span></h1><p class="intro-text">Explore the town, build sentences and discover the difference between <strong>every day</strong> and <strong>right now</strong>.</p><p class="translation" lang="es" hidden>Explora la ciudad y aprende a hablar de tus rutinas y de lo que está pasando ahora.</p><div class="intro-tags"><span>✦ Short games</span><span>♫ Listen & learn</span><span>♡ At your own pace</span></div></div><div class="town-art" aria-hidden="true"><div class="sun">☀</div><div class="cloud">☁</div><div class="town-sign">HELLO, LITTLE TOWN!</div><div class="buildings"><div class="building bakery"><span>🥐</span><b>BAKERY</b><i></i></div><div class="tree">🌳</div><div class="building school"><span>✏️</span><b>SCHOOL</b><i></i></div><div class="building library"><span>📚</span><b>LIBRARY</b><i></i></div></div><div class="road"></div><div class="art-caption">So many places. So much to say.</div></div></section>
-    <section class="play-area" aria-label="Learning games"><div class="section-heading"><div><p class="eyebrow">YOUR DAILY DOSE OF ENGLISH</p><h2>Choose your adventure</h2></div><div class="stars">✦ <strong id="total-stars">0</strong> stars collected</div></div>
+    <section class="play-area" aria-label="Learning games"><div class="section-heading"><div><p class="eyebrow" id="bank-size">YOUR DAILY DOSE OF ENGLISH</p><h2>Choose your adventure</h2></div><div class="stars">✦ <strong id="total-stars">0</strong> stars collected</div></div>
       <nav class="game-tabs" aria-label="Choose a game"><button data-game="time" aria-pressed="true"><span>⏰</span><b>Every day or now?</b><small>Spot the difference</small></button><button data-game="build" aria-pressed="false"><span>🧩</span><b>Sentence studio</b><small>Put the words in order</small></button><button data-game="city" aria-pressed="false"><span>🏘️</span><b>Town explorer</b><small>Find the right place</small></button><button data-game="mix" aria-pressed="false"><span>🎯</span><b>Grammar quest</b><small>Choose the missing words</small></button></nav>
       <section id="game" class="game-panel" aria-labelledby="game-title"></section>
     </section>
