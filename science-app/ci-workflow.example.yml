@@ -1,0 +1,27 @@
+name: Science learning app
+on:
+  push:
+    branches: [main]
+    paths: ['science-app/**', '.github/workflows/science-ci.yml']
+  pull_request:
+    paths: ['science-app/**', '.github/workflows/science-ci.yml']
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: science-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: science-app/package-lock.json
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chrome
+      - run: npm run test:e2e

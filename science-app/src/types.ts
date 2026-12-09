@@ -1,0 +1,62 @@
+export type System = "digestive" | "respiratory" | "circulatory";
+export type Topic = System | "healthy" | "mixed";
+export type Word = {
+  id: string;
+  en: string;
+  es: string;
+  definition: string;
+  definitionEs: string;
+  example: string;
+  system: System;
+  organ: boolean;
+};
+export type Question = {
+  id: string;
+  system: Topic;
+  vocab: string[];
+  type:
+    "choice" | "write" | "order" | "truefalse" | "image" | "match" | "concept";
+  difficulty: 1 | 2 | 3;
+  prompt: string;
+  es: string;
+  answer: string;
+  options?: string[];
+  explanation: string;
+  explanationEs: string;
+  objective: string;
+  illustration?: string;
+  accept?: string[];
+};
+export type Mastery = {
+  attempts: number;
+  correct: number;
+  incorrect: number;
+  streak: number;
+  last: string;
+  next: string;
+  types: string[];
+  dates: string[];
+  hints: boolean;
+  level: 0 | 1 | 2 | 3 | 4;
+};
+export type Progress = {
+  version: 1;
+  name: string;
+  language: "help" | "bilingual" | "english";
+  voice: "en-GB" | "en-US";
+  sound: boolean;
+  exam: 1 | 2;
+  minutes: number;
+  stars: number;
+  xp: number;
+  seconds: number;
+  objectives: Record<string, Mastery>;
+  completed: string[];
+  earnedBadges: string[];
+  accessory: string;
+  history: { date: string; activity: string; score: number; total: number }[];
+  exams: { date: string; exam: number; score: number; total: number }[];
+  observations: Record<string, string>;
+  lessonSteps: Record<string, number>;
+  lapbook: Record<string, string[]>;
+};
