@@ -11,6 +11,6 @@ Source of truth: PROJECT_BRIEF.md and the subsequently supplied Circular_Natural
 - [x] Parent dashboard, backup import/export, experiment, audio and language controls.
 - [x] A4 print resources, exam/answer sheets, PWA caching and updates.
 - [x] Unit tests, Playwright flows, desktop/tablet/mobile visual review, production build.
-- [ ] Publish to existing GitHub Pages site and verify /science/ assets.
+- [x] Publish to existing GitHub Pages site and verify /science/ assets. Live HTTP and browser checks passed on 9 December 2026.
 
 Validation must distinguish automated content/interaction checks from educational review. No claims of diagnosing health or predicting school grades.
