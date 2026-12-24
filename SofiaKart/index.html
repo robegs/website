@@ -1,0 +1,18 @@
+﻿<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sofía Kart · Getafe</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<div id="cover"></div>
+<main id="menu"></main>
+<div id="tools"></div>
+<div id="hud" hidden>
+ <div id="position"></div><div id="laps"></div><div id="speed"></div>
+ <canvas id="map" width="300" height="300"></canvas>
+ <div id="message"></div>
+ <div id="touch"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button><i></i><button data-key="ArrowDown">Freno</button><button data-key="Space">Salta</button></div>
+</div>
+<dialog id="modal"></dialog>
+<script src="three.min.js"></script><script src="peerjs.min.js"></script>
+<script src="game.js"></script><script src="menu.js"></script>
+</body></html>
