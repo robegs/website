@@ -34,8 +34,33 @@ function home(){
  menu.innerHTML='<section class="home"><h1><span>SOFÍA</span> <span>KART</span></h1>'+
  '<button class="gold" id="solo">'+icon('play')+' Carrera individual '+icon('arrow')+'</button>'+
  '<button id="online">'+icon('globe')+' Jugar online '+icon('arrow')+'</button></section>'+
- '<div class="location">'+icon('pin')+' Getafe · María Blanchard</div>'
+ '<button class="location" id="viewMap">'+icon('pin')+' Buenavista · Getafe '+icon('arrow')+'</button>'
+ $('viewMap').onclick=showMap
  $('solo').onclick=()=>garage(false);$('online').onclick=()=>garage(true)
+}
+function showMap(){
+ popup('<h2>Buenavista · Getafe</h2><canvas id="overview" width="900" height="900"></canvas>'+
+ '<p>Salida junto al CEIP María Blanchard<br>1,08 km por vuelta · 2 rotondas</p>'+
+ '<div class="credits">Ortofoto del PNOA-MA © <a href="https://www.ign.es/" target="_blank" rel="noopener">Instituto Geográfico Nacional</a> · Edificios © <a href="https://www.catastro.hacienda.gob.es/" target="_blank" rel="noopener">Dirección General del Catastro</a> · Calles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a></div>'+
+ '<div class="row"><button id="ok" class="gold">Volver</button></div>')
+ $('ok').onclick=()=>modal.close()
+ const ctx=$('overview').getContext('2d')
+ ctx.scale(3,3)
+ function renderMap(){
+  mapaBase(ctx)
+  ctx.font='bold 9px Arial';ctx.textAlign='center'
+  for(const [m,name,offset] of [[95,'CEIP María Blanchard',16],[165,'Niceto Alcalá Zamora',-12],[320,'José Prat',-14],[555,'Isabel de Palencia',-12],[870,'Segunda República',-13]]){
+   const {x,z,a}=at(m)
+   ctx.save();ctx.translate(mapX(x),mapZ(z))
+   if(m!==95)ctx.rotate(Math.atan(Math.tan(-a-Math.PI/2)))
+   ctx.lineWidth=3;ctx.strokeStyle='#17133d';ctx.strokeText(name,0,offset)
+   ctx.fillStyle=m===95?'#ffde28':'white';ctx.fillText(name,0,offset);ctx.restore()
+  }
+  const {x,z}=at(0)
+  ctx.fillStyle='gold';ctx.beginPath();ctx.arc(mapX(x),mapZ(z),5,0,pi*2);ctx.fill()
+ }
+ renderMap()
+ if(!aerial.complete)aerial.addEventListener('load',renderMap,{once:true})
 }
 function garage(net){
  online=net
@@ -85,7 +110,7 @@ function disconnect(){
 function send(data){if(link?.open)link.send(data)}
 function connect(host,code){
  disconnect()
- const id='sofiakart-v1-'+code
+ const id='sofiakart-buenavista-v2-'+code
  $('create').disabled=$('join').disabled=true
  const status=$('status')
  status.textContent='Conectando…'

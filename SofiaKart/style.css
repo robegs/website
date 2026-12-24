@@ -57,3 +57,9 @@ h1{font-size:min(14vw,8vh);margin-bottom:1vh}
 #laps{top:12vh}
 }
 @media(max-height:520px){.panel,dialog{font-size:3.5vh;padding:.9em;gap:.6em}.location{font-size:3vh}}
+button.location{background:#151039d9;border:1px solid #ffffff77;border-radius:2em;padding:.6em 1em;font-size:.81em}
+.location svg:last-child{width:.78em;color:white}
+#overview{display:block;width:min(100%,48vh);margin:.7em auto 0}
+.credits{font:normal max(11px,.63em)/1.4 Arial,sans-serif;color:#cec9ff;margin-bottom:1em}
+.credits a{color:inherit}
+@media(max-height:520px){#overview{width:37vh}dialog:has(#overview){max-width:90vw}}

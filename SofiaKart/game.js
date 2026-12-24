@@ -1,4 +1,4 @@
-﻿const T=THREE, $=id=>document.getElementById(id), pi=Math.PI
+const T=THREE, $=id=>document.getElementById(id), pi=Math.PI
 const drivers=[
  ['Sofía',0xff7923,'fox'],['Pipo',0xffffff,'panda'],['Luna',0xffb3de,'rabbit'],
  ['Leo',0xffc337,'cat'],['Coco',0x63df91,'frog'],['Nube',0xb7baff,'bear']
@@ -90,7 +90,14 @@ function showKart(){
  mesh(preview,tube,0x362985,0,-.15,0,4,.27,4)
  mesh(preview,tube,0xffcd2c,0,-.23,0,4.03,.095,4.03)
 }
-const route=new T.CatmullRomCurve3([[0,60],[0,-50],[9,-81],[39,-91],[145,-91],[175,-68],[175,-12],[158,12],[99,18],[82,45],[100,69],[186,73],[209,97],[208,137],[177,160],[43,160],[7,141],[0,113]].map(([x,z])=>new T.Vector3(x,0,z)),true)
+// Smooth the entries to both roundabouts without moving the long straights.
+const axes=new T.CatmullRomCurve3(recorrido.map(([x,z])=>new T.Vector3(x,0,z)),true)
+axes.arcLengthDivisions=2000
+const route=new T.CatmullRomCurve3(Array.from({length:220},(_,i)=>{
+ const p=new T.Vector3()
+ for(let j=-10;j<=10;j++)p.add(axes.getPointAt(((i*5+j+1100)%1100)/1100))
+ return p.divideScalar(21)
+}),true)
 route.arcLengthDivisions=2000
 const lengthLap=route.getLength(),finish=lengthLap*3
 function at(m,l=0){
@@ -109,11 +116,23 @@ function sign(root,txt,m,l,y,w,h,bg='#312281'){
  root.add(board);place(board,m,l,y)
  return board
 }
-const ramps=[[52,0],[221,4],[365,-4],[530,0],[699,4],[836,-4]]
+const streets=[[29,'Av. Niceto Alcalá Zamora'],[283,'Av. José Prat'],[442,'Av. Isabel de Palencia'],[650,'Zona Deportiva Buenavista'],[845,'Av. Segunda República']]
+function onStreet(m){return m<211||m>268&&m<376||m>422&&m<708||m>840&&m<929||m>1050}
+const ramps=[[52,0],[184,4],[332,-4],[491,0],[664,4],[890,-4]]
 let coins=[]
 function track(){
- scene=world();scene.background=new T.Color(0x75ceff);scene.fog=new T.Fog(0xbdeaff,48,165)
+ scene=world();scene.background=new T.Color(0x75ceff);scene.fog=new T.Fog(0xd3e7fb,75,210)
  const city=new T.Group()
+ const sunlight=scene.children[1]
+ sunlight.position.set(65,250,-240)
+ sunlight.target.position.set(-80,0,-122);scene.add(sunlight.target)
+ sunlight.castShadow=true
+ Object.assign(sunlight.shadow.camera,{left:-240,right:240,top:240,bottom:-240,near:1,far:650})
+ sunlight.shadow.camera.updateProjectionMatrix()
+ sunlight.shadow.mapSize.setScalar(Math.min(2048,renderer.capabilities.maxTextureSize))
+ sunlight.shadow.normalBias=.19
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+ renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true
  for(let i=0;i<38;i++){
   const m=lengthLap*i/38
   for(let j=0;j<4;j++)place(round(city,white,0,0,0,15,7+j%2*4,11),m+j*6,-52,21+i%6*3)
@@ -126,7 +145,8 @@ function track(){
    place(mesh(city,cone,[gold,0xff3764,0x5634dc,0x12dacc][(j+10)%4],0,0,0,.74,.92,.07),m,j*.8,y-.46).rotateZ(pi)
   }
  }
- box(city,0x8dd15b,100,-.22,0,800,.3,800)
+ box(city,0x99b66d,-80,-.22,-122,900,.3,900)
+ barrio(city)
  const n=Math.ceil(lengthLap/2)
  for(let i=0;i<n;i++){
   const m=i*lengthLap/n
@@ -135,36 +155,29 @@ function track(){
   if(i%4===0)block(white,0,.01,.15,.02,3)
   for(const k of [-1,1]){
    block(0xc8bcc2,k*10,.01,4,.18,3.8)
-   block(i%2?white:0xff3852,k*7.7,.34,.64,.68,2.9)
+   block(i%2?white:0xff3852,k*7.7,.34,i%2?.64:.63,i%2?.68:.67,2.05)
    block(white,k*7.08,.012,.16,.02,2.8)
-   if(i%5===0){
-    block(0x80462d,k*10.4,1.7,.44,3.5,.44)
-    place(round(city,i%3?0x36af53:0x70cc42,0,0,0,4.6,4.8,4.6),m,k*10.4,4.68)
-   }
-   if(i%9===0){
-    const l=20*k,p=at(m,l)
-    if(Array.from({length:200},(_,q)=>at(lengthLap*q/200)).some(r=>Math.hypot(p.x-r.x,p.z-r.z)<16))continue
-    const school=i===0&&k===-1,levels=school?2:3+i%4
-    block(school?0xffdb77:[0xd17855,0xeb996f,0xffd49d][i/9%3],l,levels*1.6,12,levels*3.2,16)
-    for(let f=0;f<levels;f++){
-     block(0xffead5,k*13.9,f*3.2+1,.65,.28,16)
-     for(let q=-2;q<=2;q++)place(box(city,0x42709a,0,0,0,.3,1.62,1.85),m+q*3,k*14,f*3.2+2)
+   if(i%8===0&&onStreet(m)){
+    const l=k*10
+    if(!(m<138&&k===1)){
+     block(0x75513b,l,1.66,.25,3.32,.25)
+     place(round(city,i%3?0x659449:0x84a344,0,0,0,3.35,4.14,3.35),m,l,4.23)
     }
+    block(0x434956,k*9.3,4,.13,8,.13)
+    block(0x424454,k*8.6,8,1.6,.12,.19)
+    block(white,k*8.05,7.88,.75,.14,.32)
    }
   }
  }
  for(let i=0;i<16;i++)for(let j=0;j<2;j++)place(box(city,(i+j)%2?white:dark,0,0,0,1,.03,1),j,i-7.5,.025)
  for(let k of [-1,1])place(box(city,dark,0,0,0,.6,7,.6),0,k*7.3,3.5)
  sign(scene,'★  SOFÍA KART  ★',0,0,6.6,15,2.1)
- sign(scene,'CEIP MARÍA BLANCHARD',0,-13.35,5,14,2,'#2751ac').rotateY(pi/2)
- for(let j=-6;j<=6;j++){
-  place(box(city,[0xff515b,gold,0x328df3,0x2ccc84][(j+6)%4],0,0,0,.4,2.6,.79),j,-12,1.3)
+ for(const [m,txt] of streets){
+  place(box(city,dark,0,0,0,.16,4.2,.16),m,-8.6,2.1)
+  sign(scene,txt,m,-6,4.6,8,1.32,'#1554af')
  }
- ;['CEIP María Blanchard','C/ Niceto Alcalá Zamora','C/ José Prat','Getafe','¡Última curva!'].forEach((txt,i)=>{
-  let m=[14,64,160,441,lengthLap-64][i]
-  place(box(city,dark,0,0,0,.2,5,.2),m,-8.4,2.5)
-  sign(scene,txt,m,-6,5.25,8,1.35,'#1554af')
- })
+ for(const m of [66,213,268,311,378,424,518,623,703,842,1046])
+  for(let l=-6.5;l<7;l+=1.3)place(box(city,0xe6e5dc,0,0,0,.66,.025,3.4),m,l,.034)
  for(let [m,l] of ramps){
   place(box(city,0xff8a15,0,0,0,5,.17,6.2),m-3,l,.6).rotateX(.19)
   for(let j=0;j<3;j++)for(let k of [-1,1]){
@@ -174,12 +187,15 @@ function track(){
  // Batch repeated street geometry into one draw call per material and shape.
  const batches=new Map()
  for(const o of city.children){
-  const key=o.geometry.id+'-'+o.material.id
+  const cell=o.geometry===cube&&o.position.y>1?Math.floor(o.position.x/105)+','+Math.floor(o.position.z/105):''
+  const key=o.geometry.id+'-'+o.material.id+'-'+cell
   if(!batches.has(key))batches.set(key,[])
   batches.get(key).push(o)
  }
  for(const list of batches.values()){
   const batch=new T.InstancedMesh(list[0].geometry,list[0].material,list.length)
+  batch.castShadow=list.some(o=>o.position.y>1&&o.position.y<20)
+  batch.receiveShadow=true
   list.forEach((o,i)=>{o.updateMatrix();batch.setMatrixAt(i,o.matrix)})
   scene.add(batch)
  }
@@ -296,12 +312,9 @@ function update(dt){
  cam.lookAt(target.x,1.1+me.h*.53,target.z)
  cam.fov=cam.aspect<.8?76:60+(boost?5:0);cam.updateProjectionMatrix()
  const ctx=$('map').getContext('2d')
- ctx.clearRect(0,0,300,300);ctx.beginPath()
- for(let p of route.getPoints(140))ctx.lineTo(p.x+44,p.z+116)
- ctx.closePath();ctx.lineWidth=15;ctx.strokeStyle='#161338bb';ctx.stroke()
- ctx.lineWidth=5;ctx.strokeStyle='white';ctx.stroke()
+ ctx.clearRect(0,0,300,300);mapaBase(ctx)
  for(let r of [...racers.filter(r=>r!==me),me]){
-  ctx.beginPath();ctx.arc(r.g.position.x+44,r.g.position.z+116,r===me?13:8,0,pi*2)
+  ctx.beginPath();ctx.arc(mapX(r.g.position.x),mapZ(r.g.position.z),r===me?13:8,0,pi*2)
   ctx.fillStyle=r===me?'gold':r===remote?'cyan':'#ff5487';ctx.fill();ctx.strokeStyle='#211c39';ctx.lineWidth=3;ctx.stroke()
  }
  if(isFinite(me.time))results(rank)
